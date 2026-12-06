@@ -73,7 +73,10 @@ test('dependency audit contains no unmitigated advisory', () => {
     'https://github.com/advisories/GHSA-hp3w-g68c-fv3c', // sprintf-js: unbounded precision, clamped by an5-precision-guard
     'https://github.com/advisories/GHSA-mrhx-c7xc-m3w5', // zod: constrained collections
     'https://github.com/advisories/GHSA-3g3m-2fjr-6pw4', // glob: AbortSignal cancellation
+    'https://github.com/advisories/GHSA-qxr8-q827-836c', // glob: ignore braceExpandMax in transitive deps
+    'https://github.com/advisories/GHSA-c6wh-w8c3-cv3g', // glob: absolute ignore with braces in transitive deps
     'https://github.com/advisories/GHSA-g3hv-75wg-m249', // minimatch: globparts amplification
+    'https://github.com/advisories/GHSA-c859-jr93-m5j4', // minimatch: minimatch.escape() in transitive deps (unused)
     'https://github.com/advisories/GHSA-27r3-jxmh-p828', // body-parser: trailing bytes
     'https://github.com/advisories/GHSA-6pq8-jhm2-2vcw', // qs: arrayFormat comma TypeError
     'https://github.com/advisories/GHSA-3f7j-7jwc-fxfj', // systeminformation: unicode quote command injection
