@@ -44,6 +44,10 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.24.x'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Install dependencies
         run: npm ci
       - name: Build all workspaces
@@ -227,7 +231,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
           gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
           gpg-passphrase: MAVEN_GPG_PASSPHRASE
 
@@ -254,7 +258,7 @@ jobs:
 
       - name: Install Gradle
         env:
-          GRADLE_VERSION: '8.14.3'
+          GRADLE_VERSION: '9.7.0'
         run: |
           curl -fsSL -o "$RUNNER_TEMP/gradle.zip" "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip"
           unzip -q -o "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
