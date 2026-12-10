@@ -89,6 +89,9 @@ test('dependency audit contains no unmitigated advisory', () => {
     'https://github.com/advisories/GHSA-9fm3-97px-rjf6', // undici
     'https://github.com/advisories/GHSA-55wc-3pg8-jfw6', // undici
     'https://github.com/advisories/GHSA-474x-hrwr-fgx4', // fast-xml-parser: Quadratic CPU consumption scanning unterminated stop-node tags
+    'https://github.com/advisories/GHSA-4x64-245j-54h4', // css-what (vsce devDep): CSS structural delimiters
+    'https://github.com/advisories/GHSA-2xp8-p559-r942', // css-what (vsce devDep): deeply nested selectors stack overflow
+    'https://github.com/advisories/GHSA-9j36-46c5-8qff', // css-what (vsce devDep): serializing deeply nested AST stack overflow
   ]);
   const checked = new Set();
   function verify(name, visiting = new Set()) {
