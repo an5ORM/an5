@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.7.0] - 2026-12-14
+
+### Added
+- **Destructive migration safety** (`@an5/orm` 1.6.0) — `db:migrate apply` and `db:migrate rollback` detect executable `DROP`, `TRUNCATE`, `ALTER COLUMN`, and `MODIFY COLUMN` SQL, list the affected statements, prompt for confirmation in interactive terminals (`--yes`/`-y` to skip), and write bounded pre-mutation JSON row backups for SQL Server, PostgreSQL, and MySQL under `.an5/snapshots/pre-migrate-*.json`. This release also carries SQL Server `db:pull`/`db:migrate` parity fixes, SQLite snapshot/restore commands, and the repaired `init`/`dev` sandbox flow.
+- **Schema analysis parity** (`@an5/agent` 0.3.3) — `analyzeSchema` and `schema` now use the shared `@an5/orm` `SchemaParser`, handle composite/multiple `@@index` and `@@unique` directives, detect `@relation(fields: [...])` foreign keys, exclude `view` blocks, preserve relation descriptions, and resolve the default schema directory for agent-generated clients.
+- **Generated client runtime coverage** (`an5-client` 0.2.1) — added in-memory SQLite runtime suites for the generated Java, Kotlin, and Swift clients and regenerated Java `ModelClient`/`ViewClient` convenience overloads.
+- **VS Code database command parity** (`an5-orm-vscode` 1.3.11) — added `db:push --dry-run`, the full `db:migrate` lifecycle, `db:seed`, and SQLite snapshot/restore commands and MCP tools to the extension UI.
+- Updated the documentation for migration safety, SQL Server parity, agent schema tooling, and the new VS Code commands.
+
 ## [1.6.0] - 2026-11-28
 
 ### Added
