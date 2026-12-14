@@ -26,7 +26,7 @@
   ],
   "scripts": {
     "build": "npm run build -w an5Adapters && npm run build -w an5Client && npm run build --workspaces --if-present",
-    "test": "npm run test:preview && npm run test:lang && npm run test:security && npm run build -w an5Adapters && npm run build -w an5Client && npm run test --workspaces --if-present",
+    "test": "npm run test:preview && npm run test:workflows && npm run test:lang && npm run test:security && npm run build -w an5Adapters && npm run build -w an5Client && npm run test --workspaces --if-present",
     "test:full": "npm run build && npm test && npm run test:generator -w an5Orm && npm run test:package:smoke -w an5Adapters && npm run test:package:smoke -w an5Client && npm run test:python -w an5Adapters && npm run test:dotnet -w an5Adapters && npm run test:go -w an5Adapters && npm run test:rust -w an5Adapters && npm run test:java -w an5Adapters && npm run test:kotlin -w an5Adapters && npm run test:swift -w an5Adapters && npm run test:python -w an5Client && npm run test:dotnet -w an5Client && npm run test:go -w an5Client && npm run test:rust -w an5Client && npm run test:java -w an5Client",
     "test:integration:live": "npm run test:integration:live -w an5Adapters && npm run test:integration:live -w an5Orm",
     "sync": "git submodule update --init --recursive && git submodule foreach \"git checkout main || true\"",
@@ -35,6 +35,7 @@
     "preview": "node an5Cli/dist/index.js ws . --preview",
     "ui": "node an5Cli/dist/index.js ui .",
     "test:preview": "node --test scripts/preview-options.test.mjs",
+    "test:workflows": "node --test scripts/publish-workflow.test.mjs",
     "test:lang": "node scripts/check-english-only.mjs",
     "postinstall": "node scripts/apply-security-backports.mjs",
     "test:security": "node --test scripts/security.test.mjs"

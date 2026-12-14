@@ -296,15 +296,16 @@ jobs:
         # already published by the time that goal fails.
         run: |
           version=$(node -p "require('./an5Adapters/package.json').version")
-          if mvn -B -f an5Adapters/java/pom.xml -Prelease verify; then
+          jar="https://repo1.maven.org/maven2/io/github/an5orm/an5-adapters-java/$version/an5-adapters-java-$version.jar"
+          if [ "$(curl -s -o /dev/null -w '%{http_code}' "$jar")" = "200" ]; then
+            echo "already on Central, skipping an5-adapters-java:$version"
+          elif mvn -B -f an5Adapters/java/pom.xml -Prelease verify; then
             echo "published an5-adapters-java:$version"
+          elif [ "$(curl -s -o /dev/null -w '%{http_code}' "$jar")" = "200" ]; then
+            echo "already on Central, skipping an5-adapters-java:$version"
           else
-            if curl -fsS "https://central.sonatype.com/api/internal/browse/component/versions?sortField=normalizedVersion&sortDirection=desc&page=0&size=20&filter=namespace%3Aio.github.an5orm&filter=name%3Aan5-adapters-java" | grep -q "\"$version\""; then
-              echo "already on Central, skipping an5-adapters-java:$version"
-            else
-              echo "::error::maven publish failed and an5-adapters-java:$version is not on Central"
-              exit 1
-            fi
+            echo "::error::maven publish failed and an5-adapters-java:$version is not on Central"
+            exit 1
           fi
         env:
           MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
@@ -314,15 +315,16 @@ jobs:
       - name: Publish the Kotlin adapter
         run: |
           version=$(node -p "require('./an5Adapters/package.json').version")
-          if gradle -p an5Adapters/kotlin publish --console=plain --no-daemon; then
+          jar="https://repo1.maven.org/maven2/io/github/an5orm/an5-adapters-kotlin/$version/an5-adapters-kotlin-$version.jar"
+          if [ "$(curl -s -o /dev/null -w '%{http_code}' "$jar")" = "200" ]; then
+            echo "already on Central, skipping an5-adapters-kotlin:$version"
+          elif gradle -p an5Adapters/kotlin publish --console=plain --no-daemon; then
             echo "published an5-adapters-kotlin:$version"
+          elif [ "$(curl -s -o /dev/null -w '%{http_code}' "$jar")" = "200" ]; then
+            echo "already on Central, skipping an5-adapters-kotlin:$version"
           else
-            if curl -fsS "https://central.sonatype.com/api/internal/browse/component/versions?sortField=normalizedVersion&sortDirection=desc&page=0&size=20&filter=namespace%3Aio.github.an5orm&filter=name%3Aan5-adapters-kotlin" | grep -q "\"$version\""; then
-              echo "already on Central, skipping an5-adapters-kotlin:$version"
-            else
-              echo "::error::gradle publish failed and an5-adapters-kotlin:$version is not on Central"
-              exit 1
-            fi
+            echo "::error::gradle publish failed and an5-adapters-kotlin:$version is not on Central"
+            exit 1
           fi
         # Gradle takes its Central credentials from the environment rather than
         # ~/.m2/settings.xml, which only Maven reads. Without these the publish task
