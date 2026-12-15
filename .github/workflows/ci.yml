@@ -44,6 +44,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
       - uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}
@@ -122,6 +126,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
       - name: Wait for database containers
         run: |
           echo "Waiting for database containers (MSSQL & Postgres)..."
@@ -149,6 +157,12 @@ jobs:
           MSSQL_DATABASE_URL: sqlserver://localhost:1433;database=tempdb;user=sa;password=An5_ci_Passw0rd!;encrypt=false;trustServerCertificate=true
       - name: Run .NET live database integration
         run: npm run test:integration:live:dotnet
+        env:
+          REQUIRE_LIVE_DB: '1'
+          POSTGRES_DATABASE_URL: postgres://postgres:postgres@localhost:5432/an5_ci
+          MSSQL_DATABASE_URL: sqlserver://localhost:1433;database=tempdb;user=sa;password=An5_ci_Passw0rd!;encrypt=false;trustServerCertificate=true
+      - name: Run Java live database integration
+        run: npm run test:integration:live:java
         env:
           REQUIRE_LIVE_DB: '1'
           POSTGRES_DATABASE_URL: postgres://postgres:postgres@localhost:5432/an5_ci
@@ -188,6 +202,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
       - uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}
@@ -309,6 +327,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
       - uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}
@@ -361,6 +383,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
       - uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}

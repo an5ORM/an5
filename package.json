@@ -30,6 +30,7 @@
     "test:full": "npm run build && npm test && npm run test:generator -w an5Orm && npm run test:package:smoke -w an5Adapters && npm run test:package:smoke -w an5Client && npm run test:python -w an5Adapters && npm run test:dotnet -w an5Adapters && npm run test:go -w an5Adapters && npm run test:rust -w an5Adapters && npm run test:java -w an5Adapters && npm run test:kotlin -w an5Adapters && npm run test:swift -w an5Adapters && npm run test:python -w an5Client && npm run test:dotnet -w an5Client && npm run test:go -w an5Client && npm run test:rust -w an5Client && npm run test:java -w an5Client",
     "test:integration:live": "npm run test:integration:live -w an5Adapters && npm run test:integration:live -w an5Orm",
     "test:integration:live:dotnet": "npm run test:integration:live:dotnet -w an5Adapters && npm run test:integration:live:dotnet -w an5Client",
+    "test:integration:live:java": "npm run test:integration:live:java -w an5Adapters && npm run test:integration:live:java -w an5Client",
     "sync": "git submodule update --init --recursive && git submodule foreach \"git checkout main || true\"",
     "generate": "npm run generate -w an5Orm",
     "release": "node an5Cli/dist/index.js ws . --push",
