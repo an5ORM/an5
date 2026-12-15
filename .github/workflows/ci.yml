@@ -119,6 +119,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
       - name: Wait for database containers
         run: |
           echo "Waiting for database containers (MSSQL & Postgres)..."
@@ -143,6 +146,12 @@ jobs:
           REQUIRE_LIVE_DB: '1'
           POSTGRES_DATABASE_URL: postgres://postgres:postgres@localhost:5432/an5_ci
           MYSQL_DATABASE_URL: mysql://root:an5_ci_mysql@localhost:3306/an5_ci
+          MSSQL_DATABASE_URL: sqlserver://localhost:1433;database=tempdb;user=sa;password=An5_ci_Passw0rd!;encrypt=false;trustServerCertificate=true
+      - name: Run .NET live database integration
+        run: npm run test:integration:live:dotnet
+        env:
+          REQUIRE_LIVE_DB: '1'
+          POSTGRES_DATABASE_URL: postgres://postgres:postgres@localhost:5432/an5_ci
           MSSQL_DATABASE_URL: sqlserver://localhost:1433;database=tempdb;user=sa;password=An5_ci_Passw0rd!;encrypt=false;trustServerCertificate=true
 
   # ── an5Orm ──────────────────────────────────────────────────────────────────

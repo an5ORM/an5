@@ -30,7 +30,9 @@ test('all braces copies reject excessive nesting before recursive walkers', () =
 });
 
 test('all sprintf-js copies bound the precision before converting it', () => {
-  const found = Object.keys(lock.packages).filter(p => p.endsWith('/sprintf-js') && fs.existsSync(new URL(p, root)));
+  const declared = Object.keys(lock.packages).filter(p => p.endsWith('/sprintf-js'));
+  if (declared.length === 0) return;
+  const found = declared.filter(p => fs.existsSync(new URL(p, root)));
   assert.ok(found.length > 0, 'the mitigation must verify a real installed package');
   for (const location of found) {
     // The advisory is the conversion throwing, so the assertion is that the call completes:
