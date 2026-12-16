@@ -44,6 +44,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: '1.24.x'
+          cache: false
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -297,8 +298,11 @@ jobs:
         run: |
           version=$(node -p "require('./an5Adapters/package.json').version")
           on_central() {
-            for base in https://repo1.maven.org/maven2 https://repo.maven.apache.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
-              code=$(curl -s --retry 2 --retry-all-errors -o /dev/null -w '%{http_code}' "$base/io/github/an5orm/an5-adapters-java/$version/an5-adapters-java-$version.jar")
+            for jar in \
+              "https://repo1.maven.org/maven2/io/github/an5orm/an5-adapters-java/$version/an5-adapters-java-$version.jar" \
+              "https://repo.maven.apache.org/maven2/io/github/an5orm/an5-adapters-java/$version/an5-adapters-java-$version.jar" \
+              "https://maven-central.storage-download.googleapis.com/maven2/io/github/an5orm/an5-adapters-java/$version/an5-adapters-java-$version.jar"; do
+              code=$(curl -s --retry 2 --retry-all-errors -o /dev/null -w '%{http_code}' "$jar")
               [ "$code" = "200" ] && return 0
             done
             return 1
@@ -322,8 +326,11 @@ jobs:
         run: |
           version=$(node -p "require('./an5Adapters/package.json').version")
           on_central() {
-            for base in https://repo1.maven.org/maven2 https://repo.maven.apache.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
-              code=$(curl -s --retry 2 --retry-all-errors -o /dev/null -w '%{http_code}' "$base/io/github/an5orm/an5-adapters-kotlin/$version/an5-adapters-kotlin-$version.jar")
+            for jar in \
+              "https://repo1.maven.org/maven2/io/github/an5orm/an5-adapters-kotlin/$version/an5-adapters-kotlin-$version.jar" \
+              "https://repo.maven.apache.org/maven2/io/github/an5orm/an5-adapters-kotlin/$version/an5-adapters-kotlin-$version.jar" \
+              "https://maven-central.storage-download.googleapis.com/maven2/io/github/an5orm/an5-adapters-kotlin/$version/an5-adapters-kotlin-$version.jar"; do
+              code=$(curl -s --retry 2 --retry-all-errors -o /dev/null -w '%{http_code}' "$jar")
               [ "$code" = "200" ] && return 0
             done
             return 1
