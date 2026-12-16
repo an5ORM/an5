@@ -28,23 +28,23 @@ jobs:
     name: Build & Test All Packages
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           token: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.0.x'
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: '1.24.x'
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
@@ -61,12 +61,12 @@ jobs:
     runs-on: ubuntu-24.04
     if: (github.event_name == 'workflow_dispatch' && github.event.inputs.publish-npm == 'true') || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'
@@ -166,12 +166,12 @@ jobs:
     runs-on: ubuntu-24.04
     if: (github.event_name == 'workflow_dispatch' && github.event.inputs.publish-pypi == 'true') || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
@@ -217,7 +217,7 @@ jobs:
     runs-on: ubuntu-24.04
     if: (github.event_name == 'workflow_dispatch' && github.event.inputs.publish-maven == 'true') || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -228,7 +228,7 @@ jobs:
       # — the variable's name rather than the token's owner — and the Portal rejects the
       # deployment with `Bundle has content that does NOT have a .pom file`. The server entry
       # is written below with `${env.…}`, which Maven resolves from the environment.
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
@@ -296,12 +296,18 @@ jobs:
         # already published by the time that goal fails.
         run: |
           version=$(node -p "require('./an5Adapters/package.json').version")
-          jar="https://repo1.maven.org/maven2/io/github/an5orm/an5-adapters-java/$version/an5-adapters-java-$version.jar"
-          if [ "$(curl -s -o /dev/null -w '%{http_code}' "$jar")" = "200" ]; then
+          on_central() {
+            for base in https://repo1.maven.org/maven2 https://repo.maven.apache.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
+              code=$(curl -s --retry 2 --retry-all-errors -o /dev/null -w '%{http_code}' "$base/io/github/an5orm/an5-adapters-java/$version/an5-adapters-java-$version.jar")
+              [ "$code" = "200" ] && return 0
+            done
+            return 1
+          }
+          if on_central; then
             echo "already on Central, skipping an5-adapters-java:$version"
           elif mvn -B -f an5Adapters/java/pom.xml -Prelease verify; then
             echo "published an5-adapters-java:$version"
-          elif [ "$(curl -s -o /dev/null -w '%{http_code}' "$jar")" = "200" ]; then
+          elif on_central; then
             echo "already on Central, skipping an5-adapters-java:$version"
           else
             echo "::error::maven publish failed and an5-adapters-java:$version is not on Central"
@@ -315,12 +321,18 @@ jobs:
       - name: Publish the Kotlin adapter
         run: |
           version=$(node -p "require('./an5Adapters/package.json').version")
-          jar="https://repo1.maven.org/maven2/io/github/an5orm/an5-adapters-kotlin/$version/an5-adapters-kotlin-$version.jar"
-          if [ "$(curl -s -o /dev/null -w '%{http_code}' "$jar")" = "200" ]; then
+          on_central() {
+            for base in https://repo1.maven.org/maven2 https://repo.maven.apache.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
+              code=$(curl -s --retry 2 --retry-all-errors -o /dev/null -w '%{http_code}' "$base/io/github/an5orm/an5-adapters-kotlin/$version/an5-adapters-kotlin-$version.jar")
+              [ "$code" = "200" ] && return 0
+            done
+            return 1
+          }
+          if on_central; then
             echo "already on Central, skipping an5-adapters-kotlin:$version"
           elif gradle -p an5Adapters/kotlin publish --console=plain --no-daemon; then
             echo "published an5-adapters-kotlin:$version"
-          elif [ "$(curl -s -o /dev/null -w '%{http_code}' "$jar")" = "200" ]; then
+          elif on_central; then
             echo "already on Central, skipping an5-adapters-kotlin:$version"
           else
             echo "::error::gradle publish failed and an5-adapters-kotlin:$version is not on Central"
@@ -346,11 +358,12 @@ jobs:
         # See https://central.sonatype.org/publish/publish-portal-ossrh-staging-api/
         run: |
           version=$(node -p "require('./an5Adapters/package.json').version")
-          jar="https://repo1.maven.org/maven2/io/github/an5orm/an5-adapters-kotlin/$version/an5-adapters-kotlin-$version.jar"
-          if [ "$(curl -s -o /dev/null -w '%{http_code}' "$jar")" = "200" ]; then
-            echo "an5-adapters-kotlin:$version is already on Central"
-            exit 0
-          fi
+          for base in https://repo1.maven.org/maven2 https://repo.maven.apache.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
+            if [ "$(curl -s --retry 2 --retry-all-errors -o /dev/null -w '%{http_code}' "$base/io/github/an5orm/an5-adapters-kotlin/$version/an5-adapters-kotlin-$version.jar")" = "200" ]; then
+              echo "an5-adapters-kotlin:$version is already on Central"
+              exit 0
+            fi
+          done
           group=$(sed -n 's/^group = "\([^"]*\)"/\1/p' an5Adapters/kotlin/build.gradle.kts)
           bearer=$(printf '%s:%s' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_TOKEN" | base64 | tr -d '\n')
           body="$RUNNER_TEMP/portal-upload.json"
@@ -375,10 +388,13 @@ jobs:
           version=$(node -p "require('./an5Adapters/package.json').version")
           status=0
           for artifact in an5-adapters-java an5-adapters-kotlin; do
-            url="https://repo1.maven.org/maven2/io/github/an5orm/$artifact/$version/$artifact-$version.jar"
             found=""
             for _ in $(seq 1 60); do
-              if [ "$(curl -s -o /dev/null -w '%{http_code}' "$url")" = "200" ]; then found=yes; break; fi
+              for base in https://repo1.maven.org/maven2 https://repo.maven.apache.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
+                url="$base/io/github/an5orm/$artifact/$version/$artifact-$version.jar"
+                if [ "$(curl -s --retry 2 --retry-all-errors -o /dev/null -w '%{http_code}' "$url")" = "200" ]; then found=yes; break; fi
+              done
+              [ "$found" = "yes" ] && break
               sleep 30
             done
             if [ "$found" = "yes" ]; then
@@ -403,7 +419,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Write exact package versions
