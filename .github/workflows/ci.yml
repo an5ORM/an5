@@ -141,6 +141,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ env.RUST_VERSION }}
+      - name: Install Kotlin
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/kotlinc.zip" "https://github.com/JetBrains/kotlin/releases/download/v$KOTLIN_VERSION/kotlin-compiler-$KOTLIN_VERSION.zip"
+          unzip -q -o "$RUNNER_TEMP/kotlinc.zip" -d "$RUNNER_TEMP"
+          echo "KOTLIN_HOME=$RUNNER_TEMP/kotlinc" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/kotlinc/bin" >> "$GITHUB_PATH"
       - uses: actions/cache@v6
         with:
           path: /tmp/an5-java-libs
@@ -198,6 +204,12 @@ jobs:
           MSSQL_DATABASE_URL: sqlserver://localhost:1433;database=tempdb;user=sa;password=An5_ci_Passw0rd!;encrypt=false;trustServerCertificate=true
       - name: Run Rust live database integration
         run: npm run test:integration:live:rust
+        env:
+          REQUIRE_LIVE_DB: '1'
+          POSTGRES_DATABASE_URL: postgres://postgres:postgres@localhost:5432/an5_ci
+          MSSQL_DATABASE_URL: sqlserver://localhost:1433;database=tempdb;user=sa;password=An5_ci_Passw0rd!;encrypt=false;trustServerCertificate=true
+      - name: Run Kotlin live database integration
+        run: npm run test:integration:live:kotlin
         env:
           REQUIRE_LIVE_DB: '1'
           POSTGRES_DATABASE_URL: postgres://postgres:postgres@localhost:5432/an5_ci

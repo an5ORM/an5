@@ -34,6 +34,7 @@
     "test:integration:live:go": "npm run test:integration:live:go -w an5Adapters && npm run test:integration:live:go -w an5Client",
     "test:integration:live:python": "npm run test:integration:live:python -w an5Adapters && npm run test:integration:live:python -w an5Client",
     "test:integration:live:rust": "npm run test:integration:live:rust -w an5Adapters && npm run test:integration:live:rust -w an5Client",
+    "test:integration:live:kotlin": "npm run test:integration:live:kotlin -w an5Adapters && npm run test:integration:live:kotlin -w an5Client",
     "sync": "git submodule update --init --recursive && git submodule foreach \"git checkout main || true\"",
     "generate": "npm run generate -w an5Orm",
     "release": "node an5Cli/dist/index.js ws . --push",
