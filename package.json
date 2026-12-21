@@ -47,7 +47,7 @@
     "test:security": "node --test scripts/security.test.mjs"
   },
   "devDependencies": {
-    "mysql2": "^3.24.5",
+    "mysql2": "^3.27.0",
     "typescript": "^7.0.2"
   },
   "overrides": {
@@ -70,6 +70,7 @@
     "cross-spawn": "^7.1.2",
     "ws": "^8.23.1",
     "websocket-driver": "^0.8.3",
-    "tedious": "^20.4.4"
+    "tedious": "^20.4.4",
+    "parse5": "^8.1.1"
   }
 }
