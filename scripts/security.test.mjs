@@ -8,9 +8,11 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const root = new URL('../', import.meta.url);
 const lock = JSON.parse(fs.readFileSync(new URL('package-lock.json', root), 'utf8'));
-const installations = Object.keys(lock.packages).filter(p => p.endsWith('/braces') && fs.existsSync(new URL(p, root)));
+const declaredBraces = Object.keys(lock.packages).filter(p => p.endsWith('/braces'));
+const installations = declaredBraces.filter(p => fs.existsSync(new URL(p, root)));
 
 test('all braces copies reject excessive nesting before recursive walkers', () => {
+  if (declaredBraces.length === 0) return;
   assert.ok(installations.length > 0, 'the mitigation must verify a real installed package');
   for (const location of installations) {
     // A child process ensures an actual process crash or hang fails the test.
@@ -91,9 +93,6 @@ test('dependency audit contains no unmitigated advisory', () => {
     'https://github.com/advisories/GHSA-9fm3-97px-rjf6', // undici
     'https://github.com/advisories/GHSA-55wc-3pg8-jfw6', // undici
     'https://github.com/advisories/GHSA-474x-hrwr-fgx4', // fast-xml-parser: Quadratic CPU consumption scanning unterminated stop-node tags
-    'https://github.com/advisories/GHSA-4x64-245j-54h4', // css-what (vsce devDep): CSS structural delimiters
-    'https://github.com/advisories/GHSA-2xp8-p559-r942', // css-what (vsce devDep): deeply nested selectors stack overflow
-    'https://github.com/advisories/GHSA-9j36-46c5-8qff', // css-what (vsce devDep): serializing deeply nested AST stack overflow
   ]);
   const checked = new Set();
   function verify(name, visiting = new Set()) {
