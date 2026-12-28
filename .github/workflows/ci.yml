@@ -26,9 +26,107 @@ env:
   RUST_VERSION: 'stable'
 
 jobs:
+  # ── Changed-path detector ───────────────────────────────────────────────────
+  # Uses git diff directly (no third-party action) so pushes only run jobs
+  # affected by changed files or updated submodule pointers. Shared config,
+  # workflow edits, workflow_dispatch, or unknown bases trigger everything.
+  changes:
+    name: 🔍 Detect changes
+    runs-on: ubuntu-24.04
+    outputs:
+      orm: ${{ steps.filter.outputs.orm }}
+      adapters: ${{ steps.filter.outputs.adapters }}
+      agent: ${{ steps.filter.outputs.agent }}
+      cli: ${{ steps.filter.outputs.cli }}
+      vscode: ${{ steps.filter.outputs.vscode }}
+      client: ${{ steps.filter.outputs.client }}
+      example: ${{ steps.filter.outputs.example }}
+      tasks: ${{ steps.filter.outputs.tasks }}
+      live_db: ${{ steps.filter.outputs.live_db }}
+      full_gate: ${{ steps.filter.outputs.full_gate }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: filter
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+
+          event = os.environ.get("GITHUB_EVENT_NAME", "")
+          base = os.environ.get("GITHUB_BASE_REF", "")
+          before = os.environ.get("GITHUB_EVENT_BEFORE", "")
+          sha = os.environ.get("GITHUB_SHA", "HEAD")
+
+          run_all = False
+          files = []
+
+          if event == "workflow_dispatch":
+              run_all = True
+          elif event == "pull_request" and base:
+              diff_range = f"origin/{base}...{sha}"
+              res = subprocess.run(["git", "diff", "--name-only", diff_range], capture_output=True, text=True)
+              if res.returncode != 0:
+                  run_all = True
+              else:
+                  files = [line.strip() for line in res.stdout.splitlines() if line.strip()]
+          elif event == "push" and before and before != "0" * 40:
+              res = subprocess.run(["git", "diff", "--name-only", before, sha], capture_output=True, text=True)
+              if res.returncode != 0:
+                  run_all = True
+              else:
+                  files = [line.strip() for line in res.stdout.splitlines() if line.strip()]
+          else:
+              run_all = True
+
+          def has_prefix(*prefixes):
+              return any(f == p.rstrip("/") or f.startswith(p) for f in files for p in prefixes)
+
+          if not run_all and has_prefix(".github/workflows/ci.yml", "package.json", "package-lock.json", "scripts/"):
+              run_all = True
+
+          orm_changed = run_all or has_prefix("an5Orm/", "an5Schema/")
+          adapters_changed = run_all or has_prefix("an5Adapters/")
+          client_changed = run_all or has_prefix("an5Client/") or orm_changed or adapters_changed
+          example_changed = run_all or has_prefix("an5example/") or orm_changed or adapters_changed
+          agent_changed = run_all or has_prefix("an5Agent/") or orm_changed or adapters_changed
+          cli_changed = run_all or has_prefix("an5Cli/")
+          vscode_changed = run_all or has_prefix("an5OrmVScode/")
+          tasks_changed = run_all or has_prefix("an5Tasks/")
+          live_db_changed = run_all or orm_changed or adapters_changed or has_prefix("an5Client/")
+          full_gate_changed = run_all or orm_changed or adapters_changed or has_prefix("an5Client/", "an5example/", "an5Schema/")
+
+          outputs = {
+              "orm": orm_changed,
+              "adapters": adapters_changed,
+              "agent": agent_changed,
+              "cli": cli_changed,
+              "vscode": vscode_changed,
+              "client": client_changed,
+              "example": example_changed,
+              "tasks": tasks_changed,
+              "live_db": live_db_changed,
+              "full_gate": full_gate_changed,
+          }
+
+          print(f"event={event} run_all={run_all} changed_files={len(files)}")
+          for f in files[:30]:
+              print(f"  - {f}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              for k, v in outputs.items():
+                  val = "true" if v else "false"
+                  print(f"{k}={val}")
+                  out.write(f"{k}={val}\n")
+          PY
+        env:
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+
   # ── Full workspace gate ─────────────────────────────────────────────────────
   full-workspace-gate:
     name: 🧪 Full workspace gate
+    needs: [changes]
+    if: needs.changes.outputs.full_gate == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -83,6 +181,8 @@ jobs:
   # ── Live database integration ───────────────────────────────────────────────
   live-db-integration:
     name: 🧪 Live DB integration
+    needs: [changes]
+    if: needs.changes.outputs.live_db == 'true'
     runs-on: ubuntu-24.04
     services:
       postgres:
@@ -232,6 +332,8 @@ jobs:
   # ── an5Orm ──────────────────────────────────────────────────────────────────
   test-orm:
     name: 🧪 an5Orm
+    needs: [changes]
+    if: needs.changes.outputs.orm == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -248,6 +350,8 @@ jobs:
   # ── an5Adapters ─────────────────────────────────────────────────────────────
   test-adapters:
     name: 🧪 an5Adapters
+    needs: [changes]
+    if: needs.changes.outputs.adapters == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -322,6 +426,8 @@ jobs:
   # ── an5Agent ────────────────────────────────────────────────────────────────
   test-agent:
     name: 🧪 an5Agent
+    needs: [changes]
+    if: needs.changes.outputs.agent == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -338,6 +444,8 @@ jobs:
   # ── an5Cli ──────────────────────────────────────────────────────────────────
   test-cli:
     name: 🧪 an5Cli
+    needs: [changes]
+    if: needs.changes.outputs.cli == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -354,6 +462,8 @@ jobs:
   # ── an5OrmVScode ────────────────────────────────────────────────────────────
   test-vscode:
     name: 🧪 an5OrmVScode
+    needs: [changes]
+    if: needs.changes.outputs.vscode == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -370,6 +480,8 @@ jobs:
   # ── an5Client ───────────────────────────────────────────────────────────────
   test-client:
     name: 🧪 an5Client
+    needs: [changes]
+    if: needs.changes.outputs.client == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -423,6 +535,8 @@ jobs:
   # ── an5example ───────────────────────────────────────────────────────────────
   test-example:
     name: 🧪 an5example
+    needs: [changes]
+    if: needs.changes.outputs.example == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -473,6 +587,8 @@ jobs:
   # ── an5Tasks ────────────────────────────────────────────────────────────────
   test-tasks:
     name: 🧪 an5Tasks
+    needs: [changes]
+    if: needs.changes.outputs.tasks == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -491,6 +607,7 @@ jobs:
     name: ✅ CI Summary
     runs-on: ubuntu-24.04
     needs:
+      - changes
       - full-workspace-gate
       - english-only
       - live-db-integration
